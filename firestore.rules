@@ -1,0 +1,45 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(parentUid) {
+      return request.auth != null && request.auth.uid == parentUid;
+    }
+
+    match /parents/{parentUid} {
+      allow read: if isOwner(parentUid);
+      allow create, update: if isOwner(parentUid)
+        && request.resource.data.keys().hasAll(['updatedAt']);
+      allow delete: if isOwner(parentUid);
+
+      match /children/{childId} {
+        allow read: if isOwner(parentUid);
+        allow create, update: if isOwner(parentUid)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.age is int
+          && request.resource.data.age >= 3
+          && request.resource.data.age <= 8
+          && request.resource.data.totalStars is int
+          && request.resource.data.totalStars >= 0;
+        allow delete: if isOwner(parentUid);
+      }
+
+      match /sessions/{sessionId} {
+        allow read: if isOwner(parentUid);
+        allow create: if isOwner(parentUid)
+          && request.resource.data.childId is string
+          && request.resource.data.worldId is string
+          && request.resource.data.starsEarned is int
+          && request.resource.data.starsEarned >= 0
+          && request.resource.data.starsEarned <= 3;
+        allow update, delete: if isOwner(parentUid);
+      }
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
