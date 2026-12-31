@@ -61,9 +61,11 @@ export function ClockLionGame({
   }
 
   return (
-    <div className="flex flex-1 flex-col justify-between px-5 pt-1 pb-5">
-      {/* Giant Illustrated Lion Analog Wall Clock with Dynamic Animated Hands */}
-      <div className="flex flex-1 items-center justify-center">
+    <div className="relative flex flex-1 flex-col justify-between overflow-hidden px-5 pt-1 pb-5">
+      {/* Giant Illustrated Lion Analog Wall Clock with Subtle Concentric Coral Glow Rings */}
+      <div className="relative flex flex-1 items-center justify-center">
+        <div className="pointer-events-none absolute h-[320px] w-[320px] rounded-full bg-white/8" />
+        <div className="pointer-events-none absolute h-[265px] w-[265px] rounded-full bg-white/10" />
         <div className="relative h-[244px] w-[244px] drop-shadow-md">
           <img
             src="./assets/characters/clock-lion-frame.webp"

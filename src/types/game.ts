@@ -1,13 +1,14 @@
 export type GenderType = 'boy' | 'girl';
 
 export type GameWorldId =
-  | 'arithmetic'
   | 'length'
   | 'clock'
   | 'trace'
   | 'compare'
   | 'eggs'
-  | 'shapes';
+  | 'shapes'
+  | 'arithmetic'
+  | 'body';
 
 export interface ChildProfile {
   id: string;
@@ -98,6 +99,30 @@ export interface ArithmeticQuestion {
   itemNameId: string;
   options: number[];
   prompt: string;
+  audioKey: string;
+}
+
+export type BodyOrganId =
+  | 'brain'
+  | 'heart'
+  | 'lungs'
+  | 'stomach'
+  | 'liver'
+  | 'eyes'
+  | 'ears'
+  | 'nose'
+  | 'mouth'
+  | 'hands'
+  | 'feet';
+
+export interface BodyOrganQuestion {
+  target: BodyOrganId;
+  mode: 'locate' | 'function';
+  nameId: string;
+  factId: string;
+  options: BodyOrganId[];
+  prompt: string;
+  audioKey: string;
 }
 
 export interface CompareQuestion {

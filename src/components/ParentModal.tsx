@@ -604,7 +604,7 @@ export function ParentModal({
                   {/* Per-Topic Mastery Bars */}
                   <div className="space-y-2">
                     <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#8C95AD]">
-                      Progres 7 Topik Matematika
+                      Progres 8 Modul Belajar
                     </div>
                     {WORLD_CONFIGS.map((w) => {
                       const p = state.worlds[w.id];

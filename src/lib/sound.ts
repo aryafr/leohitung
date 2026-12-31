@@ -1,20 +1,22 @@
 /**
  * Studio-warm Web Audio API wooden marimba & glockenspiel synthesizer
- * + Pre-rendered Indonesian Neural Voice (id-ID-GadisNeural) with gapless
- *   Web Audio silence-trimmed stitching & 100% offline PWA playback.
+ * + Unpitched full-sentence Indonesian Neural Voice (id-ID-GadisNeural)
+ *   with warm studio EQ mastering, zero word-stitching choppiness, and
+ *   awaited speech completion so audio never cuts off on transitions.
  */
 
 let audioCtx: AudioContext | null = null;
+let voiceBus: AudioNode | null = null;
 let sfxEnabled = true;
 let ttsEnabled = true;
 let cachedIndonesianVoice: SpeechSynthesisVoice | null = null;
 const speakingListeners = new Set<(speaking: boolean) => void>();
 
-// Active neural voice playback tracking so overlapping speech cancels cleanly
 let activeVoiceToken = 0;
 let activeVoiceSources: AudioBufferSourceNode[] = [];
 let activeHtmlAudio: HTMLAudioElement | null = null;
 let activeSpeakEndTimer: number | null = null;
+let activeSpeakResolver: (() => void) | null = null;
 
 interface DecodedClip {
   buffer: AudioBuffer;
@@ -23,6 +25,14 @@ interface DecodedClip {
 }
 
 const decodedClipCache = new Map<string, Promise<DecodedClip | null>>();
+
+function settleActiveSpeech() {
+  if (activeSpeakResolver) {
+    const resolve = activeSpeakResolver;
+    activeSpeakResolver = null;
+    resolve();
+  }
+}
 
 function notifySpeaking(active: boolean) {
   speakingListeners.forEach((fn) => fn(active));
@@ -88,8 +98,35 @@ function getCtx(requireSfx = true): AudioContext | null {
 }
 
 /**
- * Warm marimba / wooden xylophone note with harmonic overtone & soft mallet decay.
+ * Warm studio vocal EQ bus: adds subtle chest warmth, softens sharp digital
+ * sibilance above 5kHz, and smooths loudness so voice sounds gentle and cozy.
  */
+function getWarmVoiceBus(ctx: AudioContext): AudioNode {
+  if (voiceBus) return voiceBus;
+  const warmth = ctx.createBiquadFilter();
+  warmth.type = 'lowshelf';
+  warmth.frequency.value = 240;
+  warmth.gain.value = 2.2;
+
+  const deSibilant = ctx.createBiquadFilter();
+  deSibilant.type = 'highshelf';
+  deSibilant.frequency.value = 5200;
+  deSibilant.gain.value = -2.8;
+
+  const compressor = ctx.createDynamicsCompressor();
+  compressor.threshold.value = -16;
+  compressor.knee.value = 18;
+  compressor.ratio.value = 3;
+  compressor.attack.value = 0.008;
+  compressor.release.value = 0.16;
+
+  warmth.connect(deSibilant);
+  deSibilant.connect(compressor);
+  compressor.connect(ctx.destination);
+  voiceBus = warmth;
+  return voiceBus;
+}
+
 function playMarimbaNote(
   freq: number,
   durationSec: number,
@@ -206,6 +243,11 @@ export function playSubtractPop() {
   osc.stop(now + 0.18);
 }
 
+export function playHeartbeat() {
+  playMarimbaNote(180, 0.12, 0, 0.14);
+  playMarimbaNote(145, 0.14, 0.16, 0.11);
+}
+
 export function playCorrect() {
   playMarimbaNote(523.25, 0.18, 0, 0.14);
   playMarimbaNote(659.25, 0.18, 0.085, 0.14);
@@ -238,7 +280,7 @@ export function playVictory() {
 }
 
 // ============================================================================
-// INDONESIAN NEURAL VOICE ENGINE (id-ID-GadisNeural + Gapless Web Audio Stitch)
+// SMOOTH FULL-SENTENCE INDONESIAN VOICE PACK (Zero Pitch Shift, Zero Stitching!)
 // ============================================================================
 
 export const INDONESIAN_NUMBERS = [
@@ -266,148 +308,129 @@ export const INDONESIAN_NUMBERS = [
 ];
 
 export const PRAISE_PHRASES = [
-  'Hebat sekali!',
+  'Wah, hebat sekali!',
   'Pintar banget!',
-  'Keren! Benar!',
-  'Luar biasa!',
-  'Wah, jagoan matematika!',
+  'Keren, jawabanmu benar!',
+  'Luar biasa, jagoan!',
   'Asyik, tepat sekali!',
+  'Bagus sekali, kamu pintar!',
 ];
 
 export const ENCOURAGE_PHRASES = [
-  'Yuk coba lagi pelan-pelan!',
-  'Hampir tepat, coba lihat lagi ya!',
+  'Yuk coba lagi pelan-pelan ya.',
+  'Hampir tepat, coba lihat lagi ya.',
   'Semangat, kamu pasti bisa!',
-  'Tidak apa-apa, yuk hitung bareng Leo!',
+  'Tidak apa-apa, yuk coba sekali lagi.',
 ];
 
 const EXACT_PHRASE_TO_CLIP: Record<string, string> = {
-  'hebat sekali!': 'praise_0',
+  'wah, hebat sekali!': 'praise_0',
   'pintar banget!': 'praise_1',
-  'keren! benar!': 'praise_2',
-  'luar biasa!': 'praise_3',
-  'wah, jagoan matematika!': 'praise_4',
-  'asyik, tepat sekali!': 'praise_5',
-  'yuk coba lagi pelan-pelan!': 'encourage_0',
-  'hampir tepat, coba lihat lagi ya!': 'encourage_1',
+  'keren, jawabanmu benar!': 'praise_2',
+  'luar biasa, jagoan!': 'praise_3',
+  'asyik, tepat sekali!': 'praise_4',
+  'bagus sekali, kamu pintar!': 'praise_5',
+  'yuk coba lagi pelan-pelan ya.': 'encourage_0',
+  'hampir tepat, coba lihat lagi ya.': 'encourage_1',
   'semangat, kamu pasti bisa!': 'encourage_2',
-  'tidak apa-apa, yuk hitung bareng leo!': 'encourage_3',
+  'tidak apa-apa, yuk coba sekali lagi.': 'encourage_3',
   'sisi mana yang lebih banyak?': 'prompt_compare',
   'ulat mana yang paling panjang?': 'prompt_worm_longest',
   'ulat mana yang paling pendek?': 'prompt_worm_shortest',
   'ada berapa telur di kandang?': 'prompt_eggs',
   'bentuk apakah ini?': 'prompt_shape',
+  'yuk hitung semuanya bersama-sama ya!': 'prompt_merge',
   'yuk hitung semuanya bersama-sama!': 'prompt_merge',
+  // Arithmetic full sentences
+  'yuk kita jumlahkan semua buah apelnya, jadi berapa ya?': 'prompt_add_apple',
+  'ayo jumlahkan semua buah jeruknya, jadi berapa ya?': 'prompt_add_orange',
+  'yuk hitung semua stroberinya bersama-sama, jadi berapa ya?': 'prompt_add_strawberry',
+  'ayo kita jumlahkan semua balonnya, jadi berapa ya?': 'prompt_add_balloon',
+  'yuk jumlahkan semua kuenya bersama-sama, jadi berapa ya?': 'prompt_add_cupcake',
+  'wah, sebagian apelnya dimakan. yuk hitung sisanya berapa ya?': 'prompt_sub_apple',
+  'sebagian jeruknya diberikan ke teman. sisa berapa ya?': 'prompt_sub_orange',
+  'wah, sebagian stroberinya dimakan. sisa berapa ya?': 'prompt_sub_strawberry',
+  'wah, sebagian balonnya terbang. yuk hitung sisanya berapa ya?': 'prompt_sub_balloon',
+  'sebagian kuenya sudah dimakan. sisa berapa ya?': 'prompt_sub_cupcake',
+  // Body Organs full sentences
+  'di mana letak otak? sentuh bagian otak ya!': 'body_loc_brain',
+  'di mana letak jantung? sentuh organ jantung ya!': 'body_loc_heart',
+  'di mana letak paru-paru? sentuh paru-paru ya!': 'body_loc_lungs',
+  'di mana letak lambung? sentuh organ lambung ya!': 'body_loc_stomach',
+  'di mana letak hati? sentuh organ hati ya!': 'body_loc_liver',
+  'yang mana ya mata kita? yuk sentuh mata!': 'body_loc_eyes',
+  'yang mana ya telinga kita? yuk sentuh telinga!': 'body_loc_ears',
+  'yang mana ya hidung kita? yuk sentuh hidung!': 'body_loc_nose',
+  'yang mana ya mulut kita? yuk sentuh mulut!': 'body_loc_mouth',
+  'yang mana ya tangan kita? yuk sentuh tangan!': 'body_loc_hands',
+  'yang mana ya kaki kita? yuk sentuh kaki!': 'body_loc_feet',
+  'organ mana yang digunakan untuk berpikir dan belajar?': 'body_fn_brain',
+  'organ mana yang memompa darah ke seluruh tubuh?': 'body_fn_heart',
+  'organ mana yang membantu kita bernapas menghirup udara?': 'body_fn_lungs',
+  'organ mana yang mencerna makanan di dalam perut?': 'body_fn_stomach',
+  'organ mana yang membantu menyaring racun di tubuh kita?': 'body_fn_liver',
+  'bagian tubuh mana yang kita gunakan untuk melihat?': 'body_fn_eyes',
+  'bagian tubuh mana yang kita gunakan untuk mendengar suara?': 'body_fn_ears',
+  'bagian tubuh mana yang kita gunakan untuk mencium aroma?': 'body_fn_nose',
+  'bagian tubuh mana yang kita gunakan untuk berbicara dan makan?': 'body_fn_mouth',
+  'bagian tubuh mana yang kita gunakan untuk memegang dan menulis?': 'body_fn_hands',
+  'bagian tubuh mana yang kita gunakan untuk berjalan dan melompat?': 'body_fn_feet',
 };
 
-const ITEM_NAME_TO_CLIP: Record<string, string> = {
-  apel: 'item_apple',
-  jeruk: 'item_orange',
-  stroberi: 'item_strawberry',
-  balon: 'item_balloon',
-  kue: 'item_cupcake',
-};
-
-function resolveNeuralClipKeys(rawText: string): string[] | null {
+function resolveSingleClipKey(rawText: string): string | null {
   const clean = rawText.trim();
   const lower = clean.toLowerCase();
 
-  // 1. Exact static prompt, praise, or encouragement
+  // 1. Direct full-sentence lookup
   if (EXACT_PHRASE_TO_CLIP[lower]) {
-    return [EXACT_PHRASE_TO_CLIP[lower]];
+    return EXACT_PHRASE_TO_CLIP[lower];
   }
 
-  // 2. Spoken number 0..20 (word or digits)
-  const numIdx = INDONESIAN_NUMBERS.findIndex(
-    (w) => w.toLowerCase() === lower
-  );
-  if (numIdx !== -1) {
-    return [`num_${numIdx}`];
-  }
+  // 2. Spoken number 0..20
+  const numIdx = INDONESIAN_NUMBERS.findIndex((w) => w.toLowerCase() === lower);
+  if (numIdx !== -1) return `num_${numIdx}`;
   if (/^\d+$/.test(clean)) {
     const n = Number(clean);
-    if (n >= 0 && n <= 20) return [`num_${n}`];
+    if (n >= 0 && n <= 20) return `num_${n}`;
   }
 
-  // 3. Round victory celebration
+  // 3. Round victory
   const victoryMatch = lower.match(/dapat\s+([123])\s+bintang/);
-  if (victoryMatch) {
-    return [`victory_${victoryMatch[1]}`];
-  }
+  if (victoryMatch) return `victory_${victoryMatch[1]}`;
 
-  // 4. Trace Sheep prompt ("Ada 4 domba! Yuk tulis angka 4")
+  // 4. Trace Sheep full sentence
   const traceMatch = lower.match(/ada\s+([1-9])\s+domba/);
-  if (traceMatch) {
-    return [`prompt_trace_${traceMatch[1]}`];
-  }
+  if (traceMatch) return `prompt_trace_${traceMatch[1]}`;
 
-  // 5. Clock Lion prompt ("Samakan jamnya ke pukul 4 tepat!" / "... lewat 30 menit!")
+  // 5. Clock full sentences (ZERO 2-clip seams!)
   const clockExact = lower.match(/pukul\s+(\d{1,2})\s+tepat/);
   if (clockExact) {
     const h = Number(clockExact[1]);
-    if (h >= 1 && h <= 12) return [`clock_h_${h}`, 'clock_m_0'];
+    if (h >= 1 && h <= 12) return `clock_exact_${h}`;
   }
   const clockMin = lower.match(/pukul\s+(\d{1,2})\s+lewat\s+(15|30|45)\s+menit/);
   if (clockMin) {
     const h = Number(clockMin[1]);
     const m = clockMin[2];
-    if (h >= 1 && h <= 12) return [`clock_h_${h}`, `clock_m_${m}`];
-  }
-
-  // 6. Arithmetic Addition ("3 apel ditambah 2 apel, jadi berapa semua?")
-  const addMatch = lower.match(
-    /^(\d{1,2})\s+(apel|jeruk|stroberi|balon|kue)\s+ditambah\s+(\d{1,2})/
-  );
-  if (addMatch) {
-    const a = Number(addMatch[1]);
-    const itemKey = ITEM_NAME_TO_CLIP[addMatch[2]];
-    const b = Number(addMatch[3]);
-    if (itemKey && a <= 20 && b <= 20) {
-      return [`num_${a}`, itemKey, 'arith_plus', `num_${b}`, itemKey, 'arith_add_end'];
+    if (h >= 1 && h <= 12) {
+      if (m === '30') return `clock_half_${h}`;
+      if (m === '15') return `clock_q15_${h}`;
+      if (m === '45') return `clock_q45_${h}`;
     }
   }
 
-  // 7. Arithmetic Subtraction ("Ada 6 apel, lalu 2 dimakan. Sisa berapa ya?")
-  const subMatch = lower.match(
-    /^ada\s+(\d{1,2})\s+(apel|jeruk|stroberi|balon|kue),?\s+lalu\s+(\d{1,2})\s+(dimakan|diberikan ke teman|terbang)/
-  );
-  if (subMatch) {
-    const a = Number(subMatch[1]);
-    const itemKey = ITEM_NAME_TO_CLIP[subMatch[2]];
-    const b = Number(subMatch[3]);
-    const verbKey =
-      subMatch[4] === 'dimakan'
-        ? 'arith_dimakan'
-        : subMatch[4] === 'terbang'
-          ? 'arith_terbang'
-          : 'arith_diberikan';
-    if (itemKey && a <= 20 && b <= 20) {
-      return ['arith_ada', `num_${a}`, itemKey, 'arith_lalu', `num_${b}`, verbKey, 'arith_sub_end'];
-    }
-  }
-
-  // 8. Friendly greetings (smooth human neural voice instead of robotic OS speech)
-  if (lower.includes('belajar matematika bersama leo')) {
-    return ['greet_welcome'];
-  }
-  if (lower.includes('ayo pilih permainan') || lower.includes('kamu di level')) {
-    return ['greet_home'];
-  }
-  if (lower.startsWith('giliran ')) {
-    return ['greet_switch'];
-  }
+  // 6. Greetings
+  if (lower.includes('belajar') && lower.includes('leo')) return 'greet_welcome';
+  if (lower.includes('pilih permainan') || lower.includes('kamu di level')) return 'greet_home';
+  if (lower.startsWith('giliran ')) return 'greet_switch';
 
   return null;
 }
 
-/**
- * Compute silence-trimmed active boundaries of a decoded AudioBuffer
- * so stitched phrases connect seamlessly like natural continuous speech.
- */
 function computeTrimmedClip(buffer: AudioBuffer): DecodedClip {
   const data = buffer.getChannelData(0);
   const len = data.length;
-  const threshold = 0.008;
+  const threshold = 0.006;
 
   let startSample = 0;
   for (let i = 0; i < len; i++) {
@@ -420,7 +443,7 @@ function computeTrimmedClip(buffer: AudioBuffer): DecodedClip {
   let endSample = len - 1;
   for (let i = len - 1; i > startSample; i--) {
     if (Math.abs(data[i]) > threshold) {
-      endSample = Math.min(len - 1, i + Math.floor(buffer.sampleRate * 0.03));
+      endSample = Math.min(len - 1, i + Math.floor(buffer.sampleRate * 0.04));
       break;
     }
   }
@@ -452,89 +475,68 @@ function loadNeuralClip(key: string): Promise<DecodedClip | null> {
   return promise;
 }
 
-/**
- * Preload core counting & praise neural clips quietly after app start
- * so tapping eggs/animals/answers plays with instant zero latency.
- */
 export function preloadCoreVoicePack() {
   if (typeof window === 'undefined') return;
   const coreKeys = [
     'num_1', 'num_2', 'num_3', 'num_4', 'num_5',
     'num_6', 'num_7', 'num_8', 'num_9', 'num_10',
-    'praise_0', 'praise_1', 'praise_2',
+    'praise_0', 'praise_1', 'praise_2', 'praise_3',
     'encourage_0', 'encourage_1',
     'prompt_compare', 'prompt_eggs', 'prompt_shape',
+    'body_loc_heart', 'body_fn_heart',
   ];
   window.setTimeout(() => {
     coreKeys.forEach((k) => {
       void loadNeuralClip(k);
     });
-  }, 1200);
+  }, 1100);
 }
 
-async function playNeuralSequence(keys: string[], token: number): Promise<boolean> {
+async function playSingleNeuralClip(key: string, token: number): Promise<boolean> {
   const ctx = getCtx(false);
   if (!ctx) return false;
 
-  const clips = await Promise.all(keys.map((k) => loadNeuralClip(k)));
-  if (token !== activeVoiceToken) return true; // Cancelled by newer speech
-
-  if (clips.some((c) => c === null)) {
-    // Fallback to single HTML5 Audio if only 1 clip and Web Audio decoding failed
-    if (keys.length === 1) {
-      return playSingleHtmlAudio(keys[0], token);
-    }
-    return false;
-  }
+  const clip = await loadNeuralClip(key);
+  if (token !== activeVoiceToken) return true;
+  if (!clip) return playSingleHtmlAudio(key, token);
 
   if (ctx.state === 'suspended') {
     try {
       await ctx.resume();
     } catch {
-      if (keys.length === 1) return playSingleHtmlAudio(keys[0], token);
-      return false;
+      return playSingleHtmlAudio(key, token);
     }
   }
   if (token !== activeVoiceToken) return true;
 
-  const validClips = clips as DecodedClip[];
-  const baseTime = ctx.currentTime + 0.02;
-  let offset = 0;
+  const startAt = ctx.currentTime + 0.015;
+  const dur = clip.trimDuration;
+  const src = ctx.createBufferSource();
+  const gain = ctx.createGain();
+  src.buffer = clip.buffer;
+
+  gain.gain.setValueAtTime(0.001, startAt);
+  gain.gain.linearRampToValueAtTime(1.0, startAt + 0.01);
+  gain.gain.setValueAtTime(1.0, startAt + Math.max(0.02, dur - 0.015));
+  gain.gain.linearRampToValueAtTime(0.001, startAt + dur);
+
+  src.connect(gain);
+  gain.connect(getWarmVoiceBus(ctx));
+  src.start(startAt, clip.trimStart, dur);
 
   notifySpeaking(true);
-  const newSources: AudioBufferSourceNode[] = [];
+  activeVoiceSources = [src];
 
-  for (let i = 0; i < validClips.length; i++) {
-    const clip = validClips[i];
-    const src = ctx.createBufferSource();
-    const gain = ctx.createGain();
-    src.buffer = clip.buffer;
-
-    const startAt = baseTime + offset;
-    const dur = clip.trimDuration;
-
-    // Micro 6ms fade-in/out removes any digital boundary click
-    gain.gain.setValueAtTime(0.001, startAt);
-    gain.gain.linearRampToValueAtTime(1.0, startAt + 0.008);
-    gain.gain.setValueAtTime(1.0, startAt + Math.max(0.01, dur - 0.01));
-    gain.gain.linearRampToValueAtTime(0.001, startAt + dur);
-
-    src.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(startAt, clip.trimStart, dur);
-    newSources.push(src);
-
-    // Subtle natural 38ms breathing spacing between stitched words
-    offset += dur + 0.038;
-  }
-
-  activeVoiceSources = newSources;
-  activeSpeakEndTimer = window.setTimeout(() => {
-    if (token === activeVoiceToken) {
-      activeVoiceSources = [];
-      notifySpeaking(false);
-    }
-  }, Math.ceil(offset * 1000) + 60);
+  await new Promise<void>((resolve) => {
+    activeSpeakResolver = resolve;
+    activeSpeakEndTimer = window.setTimeout(() => {
+      if (token === activeVoiceToken) {
+        activeVoiceSources = [];
+        notifySpeaking(false);
+        settleActiveSpeech();
+      }
+    }, Math.ceil(dur * 1000) + 70);
+  });
 
   return true;
 }
@@ -545,73 +547,91 @@ function playSingleHtmlAudio(key: string, token: number): Promise<boolean> {
       const audio = new Audio(`./audio/id/${key}.mp3`);
       activeHtmlAudio = audio;
       notifySpeaking(true);
-      audio.onended = () => {
-        if (token === activeVoiceToken) notifySpeaking(false);
+      let settled = false;
+      const done = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        if (token === activeVoiceToken) {
+          notifySpeaking(false);
+          settleActiveSpeech();
+        }
+        resolve(ok);
       };
-      audio.onerror = () => {
-        if (token === activeVoiceToken) notifySpeaking(false);
-        resolve(false);
-      };
-      audio
-        .play()
-        .then(() => resolve(true))
-        .catch(() => {
-          if (token === activeVoiceToken) notifySpeaking(false);
-          resolve(false);
-        });
+      activeSpeakResolver = () => done(true);
+      audio.onended = () => done(true);
+      audio.onerror = () => done(false);
+      audio.play().catch(() => done(false));
     } catch {
       resolve(false);
     }
   });
 }
 
-function speakFallbackWebSpeech(text: string, token: number) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    return;
-  }
-  try {
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'id-ID';
-    // Natural calibration (pitch 1.0 avoids metallic distortion)
-    utter.rate = 0.96;
-    utter.pitch = 1.0;
-    const idVoice = resolveIndonesianVoice();
-    if (idVoice) utter.voice = idVoice;
+function speakFallbackWebSpeech(text: string, token: number): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      resolve();
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      utter.rate = 0.96;
+      utter.pitch = 1.0;
+      const idVoice = resolveIndonesianVoice();
+      if (idVoice) utter.voice = idVoice;
 
-    utter.onstart = () => {
-      if (token === activeVoiceToken) notifySpeaking(true);
-    };
-    utter.onend = () => {
-      if (token === activeVoiceToken) notifySpeaking(false);
-    };
-    utter.onerror = () => {
-      if (token === activeVoiceToken) notifySpeaking(false);
-    };
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (token === activeVoiceToken) notifySpeaking(false);
+        activeSpeakResolver = null;
+        resolve();
+      };
+      activeSpeakResolver = finish;
 
-    window.speechSynthesis.speak(utter);
-  } catch {
-    notifySpeaking(false);
-  }
+      utter.onstart = () => {
+        if (token === activeVoiceToken) notifySpeaking(true);
+      };
+      utter.onend = finish;
+      utter.onerror = finish;
+
+      window.speechSynthesis.speak(utter);
+      activeSpeakEndTimer = window.setTimeout(finish, 4500);
+    } catch {
+      notifySpeaking(false);
+      resolve();
+    }
+  });
 }
 
-export function speakId(text: string) {
+export async function speakAudioKey(
+  audioKey: string,
+  fallbackText: string
+): Promise<void> {
+  if (!ttsEnabled || typeof window === 'undefined') return;
+  stopSpeaking();
+  const token = ++activeVoiceToken;
+  const ok = await playSingleNeuralClip(audioKey, token);
+  if (ok || token !== activeVoiceToken) return;
+  await speakFallbackWebSpeech(fallbackText, token);
+}
+
+export async function speakId(text: string): Promise<void> {
   if (!ttsEnabled || typeof window === 'undefined') return;
 
   stopSpeaking();
   const token = ++activeVoiceToken;
-  const clipKeys = resolveNeuralClipKeys(text);
+  const clipKey = resolveSingleClipKey(text);
 
-  if (clipKeys && clipKeys.length > 0) {
-    void playNeuralSequence(clipKeys, token).then((ok) => {
-      if (!ok && token === activeVoiceToken) {
-        speakFallbackWebSpeech(text, token);
-      }
-    });
-    return;
+  if (clipKey) {
+    const ok = await playSingleNeuralClip(clipKey, token);
+    if (ok || token !== activeVoiceToken) return;
   }
 
-  speakFallbackWebSpeech(text, token);
+  await speakFallbackWebSpeech(text, token);
 }
 
 export function stopSpeaking() {
@@ -646,4 +666,5 @@ export function stopSpeaking() {
     window.speechSynthesis.cancel();
   }
   notifySpeaking(false);
+  settleActiveSpeech();
 }

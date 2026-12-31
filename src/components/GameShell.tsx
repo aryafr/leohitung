@@ -97,60 +97,40 @@ export function GameShell({
       style={{ background: themeBg }}
       className="relative flex h-full w-full flex-col overflow-hidden"
     >
-      {/* Top Progress Header */}
+      {/* Top Progress Header matching LeoMath signature clean layout */}
       <div className="pt-safe relative z-20 flex shrink-0 items-center gap-3 px-5 pb-2">
-        {/* Mascot Leo Avatar with Reactive Emotion Motion */}
-        <motion.div
-          animate={
-            feedback?.kind === 'correct'
-              ? { scale: [1, 1.22, 1], rotate: [0, -10, 10, 0] }
-              : feedback?.kind === 'wrong'
-                ? { rotate: [0, -8, 6, 0] }
-                : { y: [0, -2, 0] }
-          }
-          transition={
-            feedback
-              ? { duration: 0.45 }
-              : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
-          }
-          className="shrink-0 drop-shadow-sm"
-        >
-          <LionFace size={46} />
-        </motion.div>
+        {/* Leo Avatar + Thick Golden Progress Bar */}
+        <div className="relative flex flex-1 items-center">
+          <motion.div
+            animate={
+              feedback?.kind === 'correct'
+                ? { scale: [1, 1.22, 1], rotate: [0, -10, 10, 0] }
+                : feedback?.kind === 'wrong'
+                  ? { rotate: [0, -8, 6, 0] }
+                  : { y: [0, -2, 0] }
+            }
+            transition={
+              feedback
+                ? { duration: 0.45 }
+                : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
+            }
+            className="relative z-10 -mr-4 shrink-0 drop-shadow-sm"
+          >
+            <LionFace size={48} />
+          </motion.div>
 
-        {/* Golden Progress Bar with Step Pill */}
-        <div className="flex flex-1 flex-col gap-1">
           <div
             style={{ backgroundColor: progressBarTrack }}
-            className="relative h-5 w-full overflow-hidden rounded-full p-0.5 shadow-inner"
+            className="relative h-6 flex-1 overflow-hidden rounded-full p-1 pl-5 shadow-inner"
           >
             <motion.div
               initial={{ width: 0 }}
-              animate={{ width: `${Math.max(12, progressPct)}%` }}
+              animate={{ width: `${Math.max(16, progressPct)}%` }}
               transition={{ type: 'spring', stiffness: 180, damping: 22 }}
-              className="relative h-full rounded-full bg-gradient-to-r from-[#FFD54F] via-[#FFCA28] to-[#FF9F2E] shadow-xs"
+              className="relative h-full rounded-full bg-gradient-to-r from-[#FFD94A] via-[#FFCA28] to-[#FFAC28] shadow-xs"
             >
-              <span className="absolute inset-x-1 top-0.5 h-1.5 rounded-full bg-white/40" />
+              <span className="absolute inset-x-1.5 top-0.5 h-1.5 rounded-full bg-white/40" />
             </motion.div>
-          </div>
-          <div className="flex items-center justify-between px-1">
-            <div className="flex gap-1">
-              {Array.from({ length: totalSteps }).map((_, i) => (
-                <span
-                  key={i}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    i < currentStep
-                      ? 'w-3.5 bg-[#FFCA28]'
-                      : i === currentStep
-                        ? 'w-2.5 bg-[#FFA73B]/80'
-                        : 'w-1.5 bg-black/12'
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="font-playful rounded-full bg-black/12 px-2 py-0.5 text-[10px] font-bold text-white/95 backdrop-blur-2xs">
-              {Math.min(currentStep + 1, totalSteps)}/{totalSteps}
-            </span>
           </div>
         </div>
 
@@ -213,7 +193,7 @@ export function GameShell({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-            className="pointer-events-none absolute inset-x-0 top-24 z-30 flex justify-center px-4"
+            className="pointer-events-none absolute inset-x-0 top-[116px] z-30 flex justify-center px-4"
           >
             <div
               className={`font-playful flex items-center gap-2 rounded-full px-5 py-2 text-[15px] font-bold text-white shadow-xl ring-2 ring-white/60 ${

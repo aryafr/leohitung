@@ -5,6 +5,7 @@ import { HomeScreen } from './components/HomeScreen';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { ParentModal } from './components/ParentModal';
 import { ArithmeticGame } from './components/games/ArithmeticGame';
+import { BodyOrgansGame } from './components/games/BodyOrgansGame';
 import { ClockLionGame } from './components/games/ClockLionGame';
 import { CompareGame } from './components/games/CompareGame';
 import { CountEggsGame } from './components/games/CountEggsGame';
@@ -22,6 +23,7 @@ import {
 import { usePwaInstall } from './lib/pwa';
 import {
   generateArithmeticQuestion,
+  generateBodyOrganQuestion,
   generateClockQuestion,
   generateCompareQuestion,
   generateEggsQuestion,
@@ -37,6 +39,7 @@ import {
   playGentleWrong,
   playVictory,
   preloadCoreVoicePack,
+  speakAudioKey,
   speakId,
   stopSpeaking,
 } from './lib/sound';
@@ -53,6 +56,8 @@ import {
 } from './lib/storage';
 import type {
   ArithmeticQuestion,
+  BodyOrganId,
+  BodyOrganQuestion,
   ChildProfile,
   ClockQuestion,
   CloudSyncStatus,
@@ -71,6 +76,7 @@ const QUESTIONS_PER_ROUND = 5;
 
 type ActiveQuestion =
   | { world: 'arithmetic'; data: ArithmeticQuestion }
+  | { world: 'body'; data: BodyOrganQuestion }
   | { world: 'compare'; data: CompareQuestion }
   | { world: 'length'; data: WormQuestion }
   | { world: 'eggs'; data: EggsQuestion }
@@ -87,6 +93,12 @@ const WORLD_THEMES: Record<
     track: 'rgba(255,255,255,0.34)',
     pillBg: 'rgba(255,255,255,0.95)',
     pillText: 'text-[#184E45]',
+  },
+  body: {
+    bg: 'linear-gradient(180deg, #56CCF2 0%, #3B8BEB 100%)',
+    track: 'rgba(255,255,255,0.32)',
+    pillBg: 'rgba(255,255,255,0.95)',
+    pillText: 'text-[#1B498B]',
   },
   compare: {
     bg: '#FFFFFF',
@@ -129,11 +141,14 @@ const WORLD_THEMES: Record<
 function createQuestionForWorld(
   world: GameWorldId,
   age: number,
-  usedDigits: number[]
+  usedDigits: number[],
+  usedOrgans: BodyOrganId[]
 ): ActiveQuestion {
   switch (world) {
     case 'arithmetic':
       return { world, data: generateArithmeticQuestion(age) };
+    case 'body':
+      return { world, data: generateBodyOrganQuestion(age, usedOrgans) };
     case 'compare':
       return { world, data: generateCompareQuestion(age) };
     case 'length':
@@ -147,6 +162,13 @@ function createQuestionForWorld(
     case 'trace':
       return { world, data: generateTraceQuestion(age, usedDigits) };
   }
+}
+
+function speakQuestionPrompt(q: ActiveQuestion): Promise<void> {
+  if (q.world === 'arithmetic' || q.world === 'body') {
+    return speakAudioKey(q.data.audioKey, q.data.prompt);
+  }
+  return speakId(q.data.prompt);
 }
 
 export function App() {
@@ -166,12 +188,31 @@ export function App() {
 
   const latestStateRef = useRef<LeoHitungState>(state);
   latestStateRef.current = state;
+  const sessionTokenRef = useRef(0);
+  const pendingTimersRef = useRef<number[]>([]);
+
+  const clearPendingTimers = useCallback(() => {
+    for (const id of pendingTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    pendingTimersRef.current = [];
+  }, []);
+
+  const scheduleTimer = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      pendingTimersRef.current = pendingTimersRef.current.filter((t) => t !== id);
+      fn();
+    }, ms);
+    pendingTimersRef.current.push(id);
+    return id;
+  }, []);
 
   // Active Game Session State
-  const [activeWorld, setActiveWorld] = useState<GameWorldId>('arithmetic');
+  const [activeWorld, setActiveWorld] = useState<GameWorldId>('length');
   const [step, setStep] = useState(0);
   const [question, setQuestion] = useState<ActiveQuestion | null>(null);
   const [usedTraceDigits, setUsedTraceDigits] = useState<number[]>([]);
+  const [usedOrgans, setUsedOrgans] = useState<BodyOrganId[]>([]);
   const [attempts, setAttempts] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [hadWrongThisStep, setHadWrongThisStep] = useState(false);
@@ -266,11 +307,15 @@ export function App() {
   );
 
   function startWorld(world: GameWorldId) {
+    sessionTokenRef.current += 1;
+    const token = sessionTokenRef.current;
+    clearPendingTimers();
     stopSpeaking();
-    const firstQ = createQuestionForWorld(world, state.profile.age, []);
+    const firstQ = createQuestionForWorld(world, state.profile.age, [], []);
     setActiveWorld(world);
     setStep(0);
     setUsedTraceDigits(firstQ.world === 'trace' ? [firstQ.data.digit] : []);
+    setUsedOrgans(firstQ.world === 'body' ? [firstQ.data.target] : []);
     setQuestion(firstQ);
     setAttempts(0);
     setCorrectCount(0);
@@ -279,11 +324,16 @@ export function App() {
     setFeedback(null);
     setVictory(null);
     setScreen('game');
-    window.setTimeout(() => speakId(firstQ.data.prompt), 280);
+    scheduleTimer(() => {
+      if (sessionTokenRef.current === token) {
+        void speakQuestionPrompt(firstQ);
+      }
+    }, 320);
   }
 
   function handleAnswer(isCorrect: boolean) {
     if (locked || !question) return;
+    const token = sessionTokenRef.current;
     const nextAttempts = attempts + 1;
     setAttempts(nextAttempts);
 
@@ -293,14 +343,17 @@ export function App() {
       const msg =
         ENCOURAGE_PHRASES[Math.floor(Math.random() * ENCOURAGE_PHRASES.length)];
       setFeedback({ kind: 'wrong', message: msg });
-      speakId(msg);
-      window.setTimeout(() => {
-        setFeedback((cur) => (cur?.kind === 'wrong' ? null : cur));
-      }, 1500);
+      void speakId(msg).then(() => {
+        scheduleTimer(() => {
+          if (sessionTokenRef.current === token) {
+            setFeedback((cur) => (cur?.kind === 'wrong' ? null : cur));
+          }
+        }, 420);
+      });
       return;
     }
 
-    // Correct answer!
+    // Correct answer! Wait cleanly until praise audio finishes so voice NEVER cuts off mid-sentence
     setLocked(true);
     playCorrect();
     const nextCorrect = correctCount + (hadWrongThisStep ? 0 : 1);
@@ -309,46 +362,73 @@ export function App() {
     const praise =
       PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
     setFeedback({ kind: 'correct', message: praise });
-    speakId(praise);
+
+    const minCelebrateMs = new Promise<void>((res) =>
+      scheduleTimer(res, 1050)
+    );
+    const voiceFinished = Promise.race([
+      speakId(praise),
+      new Promise<void>((res) => scheduleTimer(res, 3800)),
+    ]);
 
     const nextStep = step + 1;
-    window.setTimeout(() => {
-      setFeedback(null);
-      if (nextStep >= QUESTIONS_PER_ROUND) {
-        const earnedStars = nextCorrect >= 5 ? 3 : nextCorrect >= 3 ? 2 : 1;
-        setStep(QUESTIONS_PER_ROUND);
-        setVictory({ stars: earnedStars, correctFirstTry: nextCorrect });
-        playVictory();
-        speakId(`Hore! Hebat sekali! Kamu dapat ${earnedStars} bintang!`);
+    void Promise.all([minCelebrateMs, voiceFinished]).then(() => {
+      if (sessionTokenRef.current !== token) return;
+      scheduleTimer(() => {
+        if (sessionTokenRef.current !== token) return;
+        setFeedback(null);
+        if (nextStep >= QUESTIONS_PER_ROUND) {
+          const earnedStars = nextCorrect >= 5 ? 3 : nextCorrect >= 3 ? 2 : 1;
+          setStep(QUESTIONS_PER_ROUND);
+          setVictory({ stars: earnedStars, correctFirstTry: nextCorrect });
+          playVictory();
+          scheduleTimer(() => {
+            if (sessionTokenRef.current === token) {
+              void speakId(
+                `Hore! Hebat sekali! Kamu dapat ${earnedStars} bintang!`
+              );
+            }
+          }, 360);
 
-        const { nextState, session } = recordRoundResult(
-          latestStateRef.current,
-          activeWorld,
-          earnedStars,
-          QUESTIONS_PER_ROUND,
-          nextAttempts
-        );
-        setState(nextState);
-        syncToCloudIfSignedIn(nextState);
-        if (parentUser && navigator.onLine) {
-          void saveSingleSessionToCloud(parentUser.uid, session).catch(() => {});
+          const { nextState, session } = recordRoundResult(
+            latestStateRef.current,
+            activeWorld,
+            earnedStars,
+            QUESTIONS_PER_ROUND,
+            nextAttempts
+          );
+          setState(nextState);
+          syncToCloudIfSignedIn(nextState);
+          if (parentUser && navigator.onLine) {
+            void saveSingleSessionToCloud(parentUser.uid, session).catch(
+              () => {}
+            );
+          }
+        } else {
+          const nextQ = createQuestionForWorld(
+            activeWorld,
+            state.profile.age,
+            usedTraceDigits,
+            usedOrgans
+          );
+          if (nextQ.world === 'trace') {
+            setUsedTraceDigits((prev) => [...prev, nextQ.data.digit]);
+          }
+          if (nextQ.world === 'body') {
+            setUsedOrgans((prev) => [...prev, nextQ.data.target]);
+          }
+          setStep(nextStep);
+          setQuestion(nextQ);
+          setHadWrongThisStep(false);
+          setLocked(false);
+          scheduleTimer(() => {
+            if (sessionTokenRef.current === token) {
+              void speakQuestionPrompt(nextQ);
+            }
+          }, 240);
         }
-      } else {
-        const nextQ = createQuestionForWorld(
-          activeWorld,
-          state.profile.age,
-          usedTraceDigits
-        );
-        if (nextQ.world === 'trace') {
-          setUsedTraceDigits((prev) => [...prev, nextQ.data.digit]);
-        }
-        setStep(nextStep);
-        setQuestion(nextQ);
-        setHadWrongThisStep(false);
-        setLocked(false);
-        speakId(nextQ.data.prompt);
-      }
-    }, 1050);
+      }, 260);
+    });
   }
 
   function handleSaveProfile(profile: Omit<ChildProfile, 'id'> & { id?: string }) {
@@ -399,6 +479,8 @@ export function App() {
   }
 
   function handleExitHome() {
+    sessionTokenRef.current += 1;
+    clearPendingTimers();
     stopSpeaking();
     setScreen('home');
   }
@@ -463,7 +545,6 @@ export function App() {
                 onStartWorld={startWorld}
                 onOpenParentPanel={() => setModalMode('parent')}
                 onOpenRewards={() => setModalMode('rewards')}
-                onToggleSound={handleToggleSound}
                 onSwitchChild={handleSwitchChild}
               />
             </motion.div>
@@ -495,6 +576,13 @@ export function App() {
               >
                 {question.world === 'arithmetic' && (
                   <ArithmeticGame
+                    question={question.data}
+                    disabled={locked}
+                    onAnswer={handleAnswer}
+                  />
+                )}
+                {question.world === 'body' && (
+                  <BodyOrgansGame
                     question={question.data}
                     disabled={locked}
                     onAnswer={handleAnswer}
