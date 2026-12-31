@@ -36,6 +36,7 @@ import {
   playCorrect,
   playGentleWrong,
   playVictory,
+  preloadCoreVoicePack,
   speakId,
   stopSpeaking,
 } from './lib/sound';
@@ -194,6 +195,10 @@ export function App() {
   useEffect(() => {
     configureAudio(state.settings.soundEnabled, state.settings.voiceEnabled);
   }, [state.settings.soundEnabled, state.settings.voiceEnabled]);
+
+  useEffect(() => {
+    preloadCoreVoicePack();
+  }, []);
 
   // Listen to Firebase Auth state (restores parent session automatically on reload)
   useEffect(() => {

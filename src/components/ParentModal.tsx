@@ -48,7 +48,7 @@ import type {
   LeoHitungState,
   ParentUserInfo,
 } from '../types/game';
-import { LionFace } from './Mascots';
+import { ChildGenderAvatar, LionCheer } from './Mascots';
 
 interface ParentModalProps {
   mode: 'closed' | 'parent' | 'rewards' | 'auth-direct';
@@ -70,14 +70,14 @@ interface ParentModalProps {
 }
 
 const STICKER_MILESTONES = [
-  { stars: 3, emoji: '🦁', title: 'Sahabat Leo' },
-  { stars: 6, emoji: '🍎', title: 'Jagoan Tambah' },
-  { stars: 10, emoji: '🐸', title: 'Jagoan Katak' },
-  { stars: 15, emoji: '🐑', title: 'Penulis Hebat' },
-  { stars: 22, emoji: '🦒', title: 'Ahli Bentuk' },
-  { stars: 30, emoji: '⏰', title: 'Penjaga Waktu' },
-  { stars: 42, emoji: '🌟', title: 'Bintang Ceria' },
-  { stars: 55, emoji: '🏆', title: 'Juara Matematika' },
+  { stars: 3, img: './assets/leo/leo-avatar.webp', title: 'Sahabat Leo' },
+  { stars: 6, img: './assets/items/item-apple.webp', title: 'Jagoan Tambah' },
+  { stars: 10, img: './assets/characters/char-frog.webp', title: 'Jagoan Katak' },
+  { stars: 15, img: './assets/characters/char-sheep.webp', title: 'Penulis Hebat' },
+  { stars: 22, img: './assets/characters/char-giraffe.webp', title: 'Ahli Bentuk' },
+  { stars: 30, img: './assets/characters/clock-lion-frame.webp', title: 'Penjaga Waktu' },
+  { stars: 42, img: './assets/leo/leo-cheer.webp', title: 'Bintang Ceria' },
+  { stars: 55, img: './assets/leo/leo-happy.webp', title: 'Juara Matematika' },
 ];
 
 type ParentTab = 'report' | 'children' | 'cloud';
@@ -351,7 +351,7 @@ export function ParentModal({
             <div className="mt-4 space-y-4">
               <div className="leo-sheen clay-card rounded-[24px] bg-gradient-to-br from-[#FFF6D6] to-[#FFE7A3] p-4">
                 <div className="flex items-center gap-3.5">
-                  <LionFace size={58} />
+                  <LionCheer size={64} />
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <span className="font-playful text-[16px] font-bold text-[#2D344B]">
@@ -406,12 +406,31 @@ export function ParentModal({
                           : 'border-[#EEF1F7] bg-[#F7F9FC] opacity-55 grayscale'
                       }`}
                     >
-                      <span className="text-[24px]">{st.emoji}</span>
+                      <div className="relative flex h-9 w-9 items-center justify-center">
+                        <img
+                          src={st.img}
+                          alt={st.title}
+                          width={36}
+                          height={36}
+                          draggable={false}
+                          className="h-9 w-9 object-contain select-none"
+                        />
+                        {st.title === 'Penjaga Waktu' && (
+                          <div className="pointer-events-none absolute inset-0 flex items-center justify-center pt-0.5">
+                            <div className="relative h-4 w-4">
+                              <div className="absolute bottom-1/2 left-1/2 h-2 w-0.5 -translate-x-1/2 rounded-full bg-[#4696F6]" />
+                              <div className="absolute top-1/2 left-1/2 h-0.5 w-1.5 rounded-full bg-[#F25042]" />
+                              <div className="absolute top-1/2 left-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#9E4B18]" />
+                            </div>
+                          </div>
+                        )}
+                      </div>
                       <span className="font-playful mt-1 text-[10px] leading-tight font-bold">
                         {st.title}
                       </span>
-                      <span className="mt-0.5 text-[9.5px] font-bold text-[#F59E0B]">
-                        {st.stars} ★
+                      <span className="mt-0.5 inline-flex items-center gap-0.5 text-[9.5px] font-bold text-[#F59E0B]">
+                        {st.stars}
+                        <Star className="h-2.5 w-2.5 fill-[#FFCA28] text-[#F59E0B]" />
                       </span>
                     </motion.div>
                   );
@@ -526,14 +545,18 @@ export function ParentModal({
                               playTap();
                               onSwitchChild(c.profile.id);
                             }}
-                            className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-bold transition ${
+                            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold transition ${
                               isActive
                                 ? 'bg-[#4EA8FF] text-white shadow-xs'
                                 : 'bg-[#F1F5FC] text-[#5B647F]'
                             }`}
                           >
-                            {c.profile.gender === 'girl' ? '👧' : '👦'}{' '}
-                            {c.profile.name || 'Anak'} ({c.profile.age} thn)
+                            <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-white/90">
+                              <ChildGenderAvatar gender={c.profile.gender} size={16} />
+                            </span>
+                            <span>
+                              {c.profile.name || 'Anak'} ({c.profile.age} thn)
+                            </span>
                           </button>
                         );
                       })}
@@ -571,8 +594,9 @@ export function ParentModal({
                       <div className="font-playful mt-0.5 text-[16px] font-bold text-[#EA580C]">
                         {state.streakDays || 0} hari
                       </div>
-                      <div className="text-[10px] font-bold text-[#D97706]">
-                        {state.totalStars} ★
+                      <div className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#D97706]">
+                        <span>{state.totalStars}</span>
+                        <Star className="h-2.5 w-2.5 fill-[#FFCA28] text-[#D97706]" />
                       </div>
                     </div>
                   </div>
@@ -601,8 +625,9 @@ export function ParentModal({
                               <span className="font-bold text-[#4EA8FF]">
                                 {p.attemptCount > 0 ? `${acc}%` : 'Belum main'}
                               </span>
-                              <span className="text-[10.5px] font-bold text-[#F59E0B]">
-                                {p.bestStars}/3 ★
+                              <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-[#F59E0B]">
+                                <span>{p.bestStars}/3</span>
+                                <Star className="h-3 w-3 fill-[#FFCA28] text-[#F59E0B]" />
                               </span>
                             </div>
                           </div>
@@ -650,9 +675,17 @@ export function ParentModal({
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="font-bold text-[#F59E0B]">
-                              {'★'.repeat(ses.starsEarned)}
-                              {'☆'.repeat(Math.max(0, 3 - ses.starsEarned))}
+                            <div className="flex items-center justify-end gap-0.5">
+                              {[1, 2, 3].map((s) => (
+                                <Star
+                                  key={s}
+                                  className={`h-3 w-3 ${
+                                    s <= ses.starsEarned
+                                      ? 'fill-[#FFCA28] text-[#F59E0B]'
+                                      : 'fill-[#E2E8F0] text-[#CBD5E1]'
+                                  }`}
+                                />
+                              ))}
                             </div>
                             <div className="text-[10px] font-bold text-[#3E9424]">
                               Akurasi {ses.accuracyPct}%
@@ -705,8 +738,8 @@ export function ParentModal({
                             }}
                             className="flex flex-1 cursor-pointer items-center gap-2.5 text-left"
                           >
-                            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[20px] shadow-xs">
-                              {c.profile.gender === 'girl' ? '👧' : '👦'}
+                            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white p-1 shadow-xs">
+                              <ChildGenderAvatar gender={c.profile.gender} size={32} />
                             </span>
                             <div>
                               <div className="font-playful flex items-center gap-1.5 text-[14.5px] font-bold text-[#2D344B]">
@@ -717,8 +750,13 @@ export function ParentModal({
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] font-semibold text-[#7A849E]">
-                                Usia {c.profile.age} thn • {c.totalStars} ★ • Lv.{getChildLevel(c.totalStars)}
+                              <div className="flex items-center gap-1 text-[11px] font-semibold text-[#7A849E]">
+                                <span>Usia {c.profile.age} thn •</span>
+                                <span className="inline-flex items-center gap-0.5 font-bold text-[#D97706]">
+                                  {c.totalStars}
+                                  <Star className="h-3 w-3 fill-[#FFCA28] text-[#D97706]" />
+                                </span>
+                                <span>• Lv.{getChildLevel(c.totalStars)}</span>
                               </div>
                             </div>
                           </button>
@@ -765,24 +803,26 @@ export function ParentModal({
                             <button
                               type="button"
                               onClick={() => setNewChildGender('boy')}
-                              className={`cursor-pointer rounded-xl py-1.5 text-[12px] font-bold ${
+                              className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-1.5 text-[12px] font-bold ${
                                 newChildGender === 'boy'
                                   ? 'bg-[#6AC93E] text-white'
                                   : 'bg-white text-[#64748B]'
                               }`}
                             >
-                              👦 Laki-laki
+                              <ChildGenderAvatar gender="boy" size={18} />
+                              <span>Laki-laki</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => setNewChildGender('girl')}
-                              className={`cursor-pointer rounded-xl py-1.5 text-[12px] font-bold ${
+                              className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-1.5 text-[12px] font-bold ${
                                 newChildGender === 'girl'
                                   ? 'bg-[#FF68A8] text-white'
                                   : 'bg-white text-[#64748B]'
                               }`}
                             >
-                              👧 Perempuan
+                              <ChildGenderAvatar gender="girl" size={18} />
+                              <span>Perempuan</span>
                             </button>
                           </div>
                           <div className="mt-2 flex items-center justify-between gap-1">

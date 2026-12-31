@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Check, Cloud } from 'lucide-react';
 import { playPop, speakId } from '../lib/sound';
 import type { ChildProfile, GenderType } from '../types/game';
-import { LionOnBike } from './Mascots';
+import { ChildGenderAvatar, LionOnBike } from './Mascots';
 
 interface OnboardingScreenProps {
   initialProfile: ChildProfile;
@@ -51,13 +51,15 @@ export function OnboardingScreen({
               playPop();
               setGender('boy');
             }}
-            className={`kid-btn font-playful relative flex cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-[15px] font-bold text-white transition ${
+            className={`kid-btn font-playful relative flex cursor-pointer items-center justify-center gap-2 rounded-full py-2 text-[15px] font-bold text-white transition ${
               gender === 'boy'
                 ? 'bg-[#6AC93E] shadow-[0_5px_0_#4A9E24]'
                 : 'bg-[#6AC93E]/40'
             }`}
           >
-            <span>👦</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 p-0.5 shadow-2xs">
+              <ChildGenderAvatar gender="boy" size={24} />
+            </span>
             <span>Laki-laki</span>
             {gender === 'boy' && (
               <motion.span
@@ -77,13 +79,15 @@ export function OnboardingScreen({
               playPop();
               setGender('girl');
             }}
-            className={`kid-btn font-playful relative flex cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-[15px] font-bold text-white transition ${
+            className={`kid-btn font-playful relative flex cursor-pointer items-center justify-center gap-2 rounded-full py-2 text-[15px] font-bold text-white transition ${
               gender === 'girl'
                 ? 'bg-[#FF68A8] shadow-[0_5px_0_#D84282]'
                 : 'bg-[#FF68A8]/40'
             }`}
           >
-            <span>👧</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 p-0.5 shadow-2xs">
+              <ChildGenderAvatar gender="girl" size={24} />
+            </span>
             <span>Perempuan</span>
             {gender === 'girl' && (
               <motion.span
@@ -103,7 +107,7 @@ export function OnboardingScreen({
           transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
           className="mt-3 flex justify-center"
         >
-          <LionOnBike size={188} />
+          <LionOnBike size={202} />
         </motion.div>
 
         {/* Optional Child Name Input */}

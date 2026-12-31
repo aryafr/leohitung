@@ -28,6 +28,8 @@ import type {
 } from '../types/game';
 import {
   ArithmeticHeroBadge,
+  ChildGenderAvatar,
+  ClockLionFrame,
   CuteChick,
   CuteFrog,
   CuteGiraffeHead,
@@ -165,13 +167,18 @@ export function HomeScreen({
       <div className="no-scrollbar flex-1 overflow-y-auto px-5 pt-3 pb-24">
         {/* Warm Greeting & Daily Streak Pill */}
         <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <h1 className="font-playful truncate text-[19px] leading-tight font-bold text-[#2D344B]">
-              {`Hai, ${state.profile.name || 'Juara Cilik'}! 👋`}
-            </h1>
-            <p className="text-[12px] font-bold text-[#7F8AA4]">
-              Pilih petualangan matematika seru hari ini
-            </p>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFF6D6] p-1 shadow-2xs ring-1 ring-[#FFE394]">
+              <ChildGenderAvatar gender={state.profile.gender} size={32} />
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-playful truncate text-[18.5px] leading-tight font-bold text-[#2D344B]">
+                {`Hai, ${state.profile.name || 'Juara Cilik'}!`}
+              </h1>
+              <p className="text-[11.5px] font-bold text-[#7F8AA4]">
+                Pilih petualangan matematika seru hari ini
+              </p>
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -226,7 +233,9 @@ export function HomeScreen({
                       : 'bg-[#F1F5FC] text-[#64748B] hover:bg-[#E7EEF9]'
                   }`}
                 >
-                  <span>{c.profile.gender === 'girl' ? '👧' : '👦'}</span>
+                  <span className="flex h-5 w-5 items-center justify-center overflow-hidden rounded-full bg-white/90">
+                    <ChildGenderAvatar gender={c.profile.gender} size={18} />
+                  </span>
                   <span>{c.profile.name || 'Anak'}</span>
                   <span className="opacity-75">({c.profile.age}t)</span>
                 </button>
@@ -371,21 +380,24 @@ export function HomeScreen({
                     isWide ? '' : 'self-end -mr-1 -mb-1'
                   }`}
                 >
-                  {world.id === 'arithmetic' && <ArithmeticHeroBadge size={92} />}
-                  {world.id === 'length' && <CuteWhale size={92} />}
+                  {world.id === 'arithmetic' && <ArithmeticHeroBadge size={106} />}
+                  {world.id === 'length' && <CuteWhale size={96} />}
                   {world.id === 'clock' && (
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#FFD449] bg-[#FFFDF5] shadow-inner">
-                      <div className="relative h-9 w-9">
-                        <div className="absolute bottom-1/2 left-1/2 h-3.5 w-1 -translate-x-1/2 rounded bg-[#52A2FA]" />
-                        <div className="absolute top-1/2 left-1/2 h-1 w-3 rounded bg-[#F25042]" />
-                        <div className="absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#9E4B18]" />
+                    <div className="relative flex h-16 w-16 items-center justify-center">
+                      <ClockLionFrame size={64} />
+                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center pt-0.5">
+                        <div className="relative h-8 w-8">
+                          <div className="absolute bottom-1/2 left-1/2 h-3 w-1 -translate-x-1/2 rounded-full bg-[#4696F6]" />
+                          <div className="absolute top-1/2 left-1/2 h-1 w-2.5 rounded-full bg-[#F25042]" />
+                          <div className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#9E4B18]" />
+                        </div>
                       </div>
                     </div>
                   )}
-                  {world.id === 'trace' && <CuteSheep size={62} />}
-                  {world.id === 'compare' && <CuteFrog size={58} />}
-                  {world.id === 'eggs' && <CuteChick size={56} />}
-                  {world.id === 'shapes' && <CuteGiraffeHead size={74} />}
+                  {world.id === 'trace' && <CuteSheep size={66} />}
+                  {world.id === 'compare' && <CuteFrog size={62} />}
+                  {world.id === 'eggs' && <CuteChick size={62} />}
+                  {world.id === 'shapes' && <CuteGiraffeHead size={76} />}
                 </motion.div>
               </motion.button>
             );

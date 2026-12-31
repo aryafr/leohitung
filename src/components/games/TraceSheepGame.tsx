@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { INDONESIAN_NUMBERS, playCountTick, speakId } from '../../lib/sound';
 import type { TraceQuestion } from '../../types/game';
-import { CuteSheep } from '../Mascots';
+import { CuteSheep, RedBarnScene } from '../Mascots';
 
 interface TraceSheepGameProps {
   question: TraceQuestion;
@@ -221,21 +221,10 @@ export function TraceSheepGame({
           <span className="absolute top-7 left-8 h-2.5 w-2.5 rounded-full bg-[#FF6B6B]" />
         </div>
 
-        {/* Classic Red Barn Right */}
-        <svg viewBox="0 0 110 90" className="absolute right-0 bottom-0 h-[86px] w-[108px]">
-          <polygon points="55,6 104,42 104,90 6,90 6,42" fill="#B53827" />
-          <polyline
-            points="4,44 55,6 106,44"
-            fill="none"
-            stroke="#731F14"
-            strokeWidth="6"
-            strokeLinecap="round"
-          />
-          <circle cx="55" cy="34" r="9" fill="#FFF7D6" stroke="#731F14" strokeWidth="3" />
-          <rect x="34" y="54" width="42" height="36" fill="#992A1B" stroke="#FFE7C2" strokeWidth="3" />
-          <line x1="34" y1="54" x2="76" y2="90" stroke="#FFE7C2" strokeWidth="2.5" />
-          <line x1="76" y1="54" x2="34" y2="90" stroke="#FFE7C2" strokeWidth="2.5" />
-        </svg>
+        {/* Illustrated Red Barn Right */}
+        <div className="absolute right-1 -bottom-1">
+          <RedBarnScene size={98} />
+        </div>
 
         {/* White Picket Fence */}
         <div className="absolute inset-x-0 bottom-0 flex justify-around px-1">

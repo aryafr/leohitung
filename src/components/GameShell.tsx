@@ -1,13 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Home, Pause, Play, RotateCcw, Star, Volume2, VolumeX } from 'lucide-react';
+import {
+  Heart,
+  Home,
+  Pause,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Star,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import {
   playPop,
   playStarReveal,
   speakId,
   subscribeSpeakingState,
 } from '../lib/sound';
-import { LionFace } from './Mascots';
+import { LionCheer, LionFace, LionHappy } from './Mascots';
 
 interface GameShellProps {
   themeBg: string;
@@ -212,7 +222,11 @@ export function GameShell({
                   : 'bg-gradient-to-r from-[#FF9F43] to-[#F77F2E]'
               }`}
             >
-              <span>{feedback.kind === 'correct' ? '🌟' : '💛'}</span>
+              {feedback.kind === 'correct' ? (
+                <Sparkles className="h-4.5 w-4.5 fill-[#FFF59D] text-[#FFF59D]" />
+              ) : (
+                <Heart className="h-4.5 w-4.5 fill-[#FFF59D] text-[#FFF59D]" />
+              )}
               <span>{feedback.message}</span>
             </div>
 
@@ -257,7 +271,7 @@ export function GameShell({
               className="w-full max-w-[310px] rounded-[32px] border border-white/80 bg-white p-6 text-center text-[#2D344B] shadow-2xl"
             >
               <div className="flex justify-center">
-                <LionFace size={72} />
+                <LionCheer size={96} />
               </div>
               <h3 className="font-playful mt-2 text-[22px] font-bold">
                 Istirahat Sebentar
@@ -347,7 +361,7 @@ export function GameShell({
                 transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
                 className="flex justify-center"
               >
-                <LionFace size={88} />
+                <LionHappy size={114} />
               </motion.div>
 
               {/* Animated 3 Golden Stars */}
