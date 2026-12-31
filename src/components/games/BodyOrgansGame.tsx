@@ -26,188 +26,209 @@ export function OrganIconSvg({
     <svg width={size} height={size} viewBox="0 0 64 64" className="shrink-0">
       {organ === 'brain' && (
         <g>
-          {/* Cute fluffy two-hemisphere lavender-pink brain */}
+          {/* Cerebellum tucked beneath */}
+          <ellipse cx="32" cy="48" rx="13" ry="6.5" fill="#C988E6" />
+          <path d="M23 48 H41 M25 51 H39" stroke="#A665C7" strokeWidth="1.6" strokeLinecap="round" />
+          {/* Left & Right cerebral hemispheres */}
           <path
-            d="M32 14 C22 12 13 19 14 29 C10 34 12 45 20 47 C23 51 29 51 32 48 C35 51 41 51 44 47 C52 45 54 34 50 29 C51 19 42 12 32 14 Z"
-            fill="#C09BFF"
+            d="M32 11 C21 9 11 17 12 28 C8 34 11 45 21 46 C24 49 29 48 32 45 C35 48 40 49 43 46 C53 45 56 34 52 28 C53 17 43 9 32 11 Z"
+            fill="#F4A9D6"
+            stroke="#CE79B0"
+            strokeWidth="2"
           />
+          {/* Central longitudinal fissure */}
+          <path d="M32 12 V45" stroke="#CE79B0" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Detailed rounded cerebral gyri folds */}
           <path
-            d="M32 16 V48"
-            stroke="#9B72F2"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-          <path
-            d="M20 26 Q25 22 28 27 M19 36 Q24 33 27 38 M44 26 Q39 22 36 27 M45 36 Q40 33 37 38"
+            d="M18 22 Q23 18 27 23 M16 31 Q22 27 27 32 M18 40 Q24 37 28 41 M46 22 Q41 18 37 23 M48 31 Q42 27 37 32 M46 40 Q40 37 36 41"
             fill="none"
-            stroke="#9B72F2"
-            strokeWidth="2.6"
+            stroke="#C76FA8"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
-          <circle cx="24" cy="20" r="2.2" fill="#FFFFFF" opacity="0.6" />
+          <ellipse cx="22" cy="17" rx="3.5" ry="1.8" transform="rotate(-18 22 17)" fill="#FFFFFF" opacity="0.55" />
         </g>
       )}
 
       {organ === 'heart' && (
         <g>
-          {/* Friendly glossy anatomical-cute heart */}
+          {/* Superior vena cava (blue vessel) */}
+          <path d="M22 12 V26" stroke="#4CA8FF" strokeWidth="6.5" strokeLinecap="round" />
+          {/* Pulmonary artery (blue branch) */}
+          <path d="M34 22 Q42 15 48 18" fill="none" stroke="#4CA8FF" strokeWidth="5" strokeLinecap="round" />
+          {/* Curved Red Aortic Arch with 3 top arteries */}
+          <path d="M29 22 C28 10 42 10 41 24" fill="none" stroke="#E6423A" strokeWidth="6" strokeLinecap="round" />
+          <path d="M31 12 V8 M35 11 V7 M39 12 V9" stroke="#E6423A" strokeWidth="2.6" strokeLinecap="round" />
+          {/* Anatomical Plump Heart Chambers */}
           <path
-            d="M32 54 C28 50 11 39 11 25 C11 16 18 11 25 13 C29 14 31 17 32 20 C33 17 35 14 39 13 C46 11 53 16 53 25 C53 39 36 50 32 54 Z"
-            fill="#F45145"
+            d="M20 24 C14 29 14 41 22 49 C28 55 37 58 42 54 C49 48 51 35 45 26 C40 20 26 19 20 24 Z"
+            fill="#F4544C"
+            stroke="#C9332B"
+            strokeWidth="1.8"
           />
-          <ellipse
-            cx="22"
-            cy="23"
-            rx="4"
-            ry="7"
-            transform="rotate(24 22 23)"
-            fill="#FF9E96"
-            opacity="0.65"
-          />
-          <path
-            d="M22 33 L27 33 L30 27 L34 38 L37 33 L42 33"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          {/* Subtle coronary vessels & specular highlight */}
+          <path d="M33 27 Q35 37 30 46 M34 35 Q39 39 42 43" fill="none" stroke="#FFB8B3" strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />
+          <ellipse cx="23" cy="34" rx="3" ry="6.5" transform="rotate(-16 23 34)" fill="#FF9E96" opacity="0.55" />
         </g>
       )}
 
       {organ === 'lungs' && (
         <g>
-          {/* Trachea */}
+          {/* Ringed sky-blue trachea & bronchi */}
+          <rect x="29.5" y="8" width="5" height="19" rx="2.5" fill="#5CB4FF" />
+          <path d="M29.5 12 H34.5 M29.5 16 H34.5 M29.5 20 H34.5" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.8" />
+          <path d="M32 25 L23 33 M32 25 L41 33" stroke="#5CB4FF" strokeWidth="4" strokeLinecap="round" />
+          {/* Left & Right Spongy Pink Lung Lobes */}
           <path
-            d="M32 10 V27 M32 24 L24 30 M32 24 L40 30"
-            fill="none"
-            stroke="#60A5FA"
-            strokeWidth="4.5"
-            strokeLinecap="round"
-          />
-          {/* Left & Right Lungs */}
-          <path
-            d="M28 21 C18 22 11 32 11 45 C11 52 17 54 23 52 C27 50 28 45 28 38 Z"
-            fill="#FF7D9F"
+            d="M27 21 C17 22 9 32 10 47 C11 54 18 56 24 53 C28 51 28 45 27 38 Z"
+            fill="#FF86A6"
+            stroke="#DF5F83"
+            strokeWidth="1.8"
           />
           <path
-            d="M36 21 C46 22 53 32 53 45 C53 52 47 54 41 52 C37 50 36 45 36 38 Z"
-            fill="#FF7D9F"
+            d="M37 21 C47 22 55 32 54 47 C53 54 46 56 40 53 C36 51 36 45 37 38 Z"
+            fill="#FF86A6"
+            stroke="#DF5F83"
+            strokeWidth="1.8"
           />
-          <ellipse cx="18" cy="34" rx="2.5" ry="6" transform="rotate(14 18 34)" fill="#FFC2D2" opacity="0.65" />
-          <ellipse cx="46" cy="34" rx="2.5" ry="6" transform="rotate(-14 46 34)" fill="#FFC2D2" opacity="0.65" />
+          {/* Subtle inner bronchial branches */}
+          <path d="M23 33 L18 39 M21 36 L23 44 M41 33 L46 39 M43 36 L41 44" stroke="#FFD0DD" strokeWidth="2" strokeLinecap="round" />
+          <ellipse cx="16" cy="34" rx="2.2" ry="5.5" transform="rotate(14 16 34)" fill="#FFFFFF" opacity="0.4" />
+          <ellipse cx="48" cy="34" rx="2.2" ry="5.5" transform="rotate(-14 48 34)" fill="#FFFFFF" opacity="0.4" />
         </g>
       )}
 
       {organ === 'stomach' && (
         <g>
-          {/* Friendly J-shaped golden-coral stomach */}
+          {/* Esophagus top + J-shaped pouch + curved duodenum */}
           <path
-            d="M25 11 C25 19 23 23 19 27 C12 34 13 48 24 52 C35 56 49 48 50 35 C51 24 42 18 34 22 C31 24 30 18 31 11"
-            fill="#FFA726"
-            stroke="#E67E22"
-            strokeWidth="2.5"
+            d="M27 9 C27 17 25 22 20 26 C11 33 12 49 25 53 C38 57 52 48 52 34 C52 23 43 18 36 22 C33 24 32 18 33 9"
+            fill="#FFA852"
+            stroke="#DC7B2B"
+            strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <path
-            d="M22 39 Q30 45 39 39"
-            fill="none"
-            stroke="#FFF2CC"
-            strokeWidth="3"
-            strokeLinecap="round"
-            opacity="0.85"
-          />
+          {/* Duodenum lower curve */}
+          <path d="M18 46 Q11 49 12 56" fill="none" stroke="#F49442" strokeWidth="6" strokeLinecap="round" />
+          <path d="M22 39 Q32 46 42 38" fill="none" stroke="#FFF2D6" strokeWidth="2.6" strokeLinecap="round" opacity="0.85" />
+          <ellipse cx="42" cy="29" rx="3" ry="5.5" transform="rotate(-24 42 29)" fill="#FFD9A8" opacity="0.6" />
         </g>
       )}
 
       {organ === 'liver' && (
         <g>
-          {/* Smooth warm terracotta liver */}
+          {/* Cute emerald-green gallbladder tucked underneath */}
+          <ellipse cx="36" cy="45" rx="6" ry="4.2" transform="rotate(18 36 45)" fill="#45C466" stroke="#2B9949" strokeWidth="1.6" />
+          {/* Two-lobe anatomical wedge liver */}
           <path
-            d="M12 34 C12 21 24 16 40 18 C50 19 54 24 52 31 C49 39 38 41 30 45 C20 50 12 45 12 34 Z"
-            fill="#D96B43"
+            d="M10 34 C10 20 24 14 43 17 C53 19 56 25 52 32 C48 39 39 39 30 43 C19 48 10 44 10 34 Z"
+            fill="#D96548"
+            stroke="#A8432B"
+            strokeWidth="1.8"
           />
-          <ellipse cx="26" cy="27" rx="6" ry="3" transform="rotate(-14 26 27)" fill="#F3A688" opacity="0.6" />
+          {/* Falciform ligament subtle divider */}
+          <path d="M35 17 Q34 28 31 39" fill="none" stroke="#F3B8A6" strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
+          <ellipse cx="23" cy="26" rx="6" ry="2.8" transform="rotate(-14 23 26)" fill="#F3A688" opacity="0.55" />
         </g>
       )}
 
       {organ === 'eyes' && (
         <g>
-          <ellipse cx="32" cy="32" rx="23" ry="15" fill="#FFFFFF" stroke="#3B93FF" strokeWidth="3.5" />
-          <circle cx="32" cy="32" r="10" fill="#3B93FF" />
-          <circle cx="32" cy="32" r="5.5" fill="#1E293B" />
-          <circle cx="29" cy="29" r="2.6" fill="#FFFFFF" />
+          {/* Twin sparkling child eyes with eyebrows */}
+          <path d="M10 22 Q19 16 28 21" fill="none" stroke="#6E4427" strokeWidth="3" strokeLinecap="round" />
+          <path d="M36 21 Q45 16 54 22" fill="none" stroke="#6E4427" strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="19" cy="35" rx="11.5" ry="9" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="2.4" />
+          <ellipse cx="45" cy="35" rx="11.5" ry="9" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="2.4" />
+          <circle cx="20" cy="35" r="5.8" fill="#5A341C" />
+          <circle cx="44" cy="35" r="5.8" fill="#5A341C" />
+          <circle cx="20" cy="35" r="3" fill="#1E140D" />
+          <circle cx="44" cy="35" r="3" fill="#1E140D" />
+          <circle cx="18" cy="32.5" r="1.8" fill="#FFFFFF" />
+          <circle cx="42" cy="32.5" r="1.8" fill="#FFFFFF" />
         </g>
       )}
 
       {organ === 'ears' && (
         <g>
           <path
-            d="M24 15 C38 11 49 21 47 34 C46 43 40 52 31 53 C24 54 20 49 22 43"
+            d="M25 14 C39 10 50 20 48 34 C47 44 40 53 31 54 C24 55 20 50 22 44"
             fill="#FFCAA6"
-            stroke="#E89A67"
-            strokeWidth="3.5"
+            stroke="#DF8E5C"
+            strokeWidth="3.2"
             strokeLinecap="round"
           />
           <path
-            d="M29 24 C36 23 40 29 38 36 C37 40 33 43 29 42"
+            d="M30 23 C37 22 41 28 39 36 C38 41 34 44 29 42"
             fill="none"
-            stroke="#D9834F"
-            strokeWidth="3"
+            stroke="#CE7947"
+            strokeWidth="2.8"
             strokeLinecap="round"
           />
-          <path d="M13 26 Q9 32 13 38" fill="none" stroke="#4EA8FF" strokeWidth="3" strokeLinecap="round" />
+          <path d="M14 25 Q9 32 14 39 M9 28 Q6 32 9 36" fill="none" stroke="#4EA8FF" strokeWidth="2.8" strokeLinecap="round" />
         </g>
       )}
 
       {organ === 'nose' && (
         <g>
           <path
-            d="M32 14 C32 24 44 33 44 41 C44 48 37 51 32 49 C27 51 20 48 20 41 C20 35 26 29 28 24"
+            d="M31 13 C31 23 44 33 44 41 C44 48 37 51 32 49 C27 51 20 48 20 41 C20 35 25 29 27 23"
             fill="#FFC8A2"
-            stroke="#E59562"
-            strokeWidth="3"
+            stroke="#DF8D5B"
+            strokeWidth="2.8"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="26" cy="43" r="2.6" fill="#C97343" />
-          <circle cx="38" cy="43" r="2.6" fill="#C97343" />
+          <circle cx="26" cy="43" r="2.6" fill="#C46E3E" />
+          <circle cx="38" cy="43" r="2.6" fill="#C46E3E" />
+          <path d="M47 44 Q54 42 53 36" fill="none" stroke="#4FD1C5" strokeWidth="2.6" strokeLinecap="round" />
         </g>
       )}
 
       {organ === 'mouth' && (
         <g>
           <path
-            d="M12 29 Q32 24 52 29 C50 45 41 51 32 51 C23 51 14 45 12 29 Z"
-            fill="#FF5C8A"
+            d="M10 28 Q22 22 32 26 Q42 22 54 28 C51 46 42 52 32 52 C22 52 13 46 10 28 Z"
+            fill="#FF5A87"
+            stroke="#DB3A67"
+            strokeWidth="1.8"
           />
-          <path d="M19 30 H45 V35 Q32 37 19 35 Z" fill="#FFFFFF" />
-          <ellipse cx="32" cy="45" rx="9" ry="4" fill="#FF9BB8" />
+          <path d="M18 29 H46 V35 Q32 37 18 35 Z" fill="#FFFFFF" />
+          <ellipse cx="32" cy="45" rx="10" ry="4.5" fill="#FF9CB8" />
         </g>
       )}
 
       {organ === 'hands' && (
-        <g fill="#FFC89E" stroke="#E59866" strokeWidth="2.2" strokeLinejoin="round">
+        <g fill="#FFC89E" stroke="#DF8F5D" strokeWidth="2" strokeLinejoin="round">
           <rect x="20" y="30" width="24" height="23" rx="10" />
-          <rect x="15" y="25" width="7" height="16" rx="3.5" transform="rotate(-18 18 32)" />
+          <rect x="13" y="26" width="7" height="16" rx="3.5" transform="rotate(-24 16 34)" />
           <rect x="21" y="13" width="6.5" height="20" rx="3.2" />
           <rect x="29" y="10" width="6.5" height="22" rx="3.2" />
           <rect x="37" y="13" width="6.5" height="20" rx="3.2" />
           <rect x="44" y="20" width="6" height="16" rx="3" transform="rotate(14 46 27)" />
+          <path d="M25 40 Q32 44 39 40" fill="none" stroke="#DF8F5D" strokeWidth="1.8" strokeLinecap="round" />
         </g>
       )}
 
       {organ === 'feet' && (
         <g>
-          {/* Cute colorful kids sneaker/foot */}
-          <path
-            d="M15 22 L28 22 L33 34 C41 34 51 37 52 45 C52 49 48 51 43 51 L17 51 C13 51 11 48 11 44 L15 22 Z"
-            fill="#6366F1"
-          />
-          <rect x="11" y="46" width="41" height="6" rx="3" fill="#FFFFFF" />
-          <line x1="30" y1="30" x2="36" y2="30" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
-          <line x1="32" y1="35" x2="39" y2="35" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
+          {/* Cute pair of bare child feet showing 5 toes each! */}
+          <g fill="#FFC89E" stroke="#DF8F5D" strokeWidth="1.8">
+            {/* Left foot sole + 5 toes */}
+            <path d="M14 28 C12 36 14 49 20 51 C26 52 28 45 27 36 C27 30 24 25 19 25 C16 25 15 26 14 28 Z" />
+            <circle cx="24" cy="20" r="3.4" />
+            <circle cx="19.5" cy="19" r="2.3" />
+            <circle cx="15.8" cy="20.5" r="2" />
+            <circle cx="12.8" cy="22.8" r="1.8" />
+            <circle cx="10.8" cy="25.8" r="1.6" />
+            {/* Right foot sole + 5 toes */}
+            <path d="M50 28 C52 36 50 49 44 51 C38 52 36 45 37 36 C37 30 40 25 45 25 C48 25 49 26 50 28 Z" />
+            <circle cx="40" cy="20" r="3.4" />
+            <circle cx="44.5" cy="19" r="2.3" />
+            <circle cx="48.2" cy="20.5" r="2" />
+            <circle cx="51.2" cy="22.8" r="1.8" />
+            <circle cx="53.2" cy="25.8" r="1.6" />
+          </g>
         </g>
       )}
     </svg>
