@@ -150,7 +150,7 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     locatePrompt: 'Di mana letak otak? Sentuh bagian otak ya!',
     functionPrompt: 'Organ mana yang digunakan untuk berpikir dan belajar?',
     xPct: 50,
-    yPct: 16,
+    yPct: 12,
   },
   heart: {
     id: 'heart',
@@ -161,8 +161,8 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     factId: 'Jantung berdetak memompa darah ke seluruh tubuh kita!',
     locatePrompt: 'Di mana letak jantung? Sentuh organ jantung ya!',
     functionPrompt: 'Organ mana yang memompa darah ke seluruh tubuh?',
-    xPct: 55,
-    yPct: 48,
+    xPct: 56,
+    yPct: 53,
   },
   lungs: {
     id: 'lungs',
@@ -173,8 +173,8 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     factId: 'Paru-paru mengembang saat kita bernapas menghirup udara segar!',
     locatePrompt: 'Di mana letak paru-paru? Sentuh paru-paru ya!',
     functionPrompt: 'Organ mana yang membantu kita bernapas menghirup udara?',
-    xPct: 46,
-    yPct: 44,
+    xPct: 44,
+    yPct: 48,
   },
   stomach: {
     id: 'stomach',
@@ -185,8 +185,8 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     factId: 'Lambung di perut mencerna makanan agar tubuh kita kuat!',
     locatePrompt: 'Di mana letak lambung? Sentuh organ lambung ya!',
     functionPrompt: 'Organ mana yang mencerna makanan di dalam perut?',
-    xPct: 55,
-    yPct: 60,
+    xPct: 56,
+    yPct: 65,
   },
   liver: {
     id: 'liver',
@@ -197,8 +197,8 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     factId: 'Hati membantu menyaring racun dan menjaga tubuh tetap sehat!',
     locatePrompt: 'Di mana letak hati? Sentuh organ hati ya!',
     functionPrompt: 'Organ mana yang membantu menyaring racun di tubuh kita?',
-    xPct: 43,
-    yPct: 56,
+    xPct: 42,
+    yPct: 61,
   },
   eyes: {
     id: 'eyes',
@@ -209,8 +209,8 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     factId: 'Mata membantu kita melihat warna, huruf, dan dunia sekitar!',
     locatePrompt: 'Yang mana ya mata kita? Yuk sentuh mata!',
     functionPrompt: 'Bagian tubuh mana yang kita gunakan untuk melihat?',
-    xPct: 36,
-    yPct: 19,
+    xPct: 37,
+    yPct: 21,
   },
   ears: {
     id: 'ears',
@@ -221,7 +221,7 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     factId: 'Telinga menangkap suara musik, cerita, dan sapaan ayah bunda!',
     locatePrompt: 'Yang mana ya telinga kita? Yuk sentuh telinga!',
     functionPrompt: 'Bagian tubuh mana yang kita gunakan untuk mendengar suara?',
-    xPct: 19,
+    xPct: 23,
     yPct: 29,
   },
   nose: {
@@ -233,8 +233,8 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     factId: 'Hidung mencium aroma wangi bunga dan makanan lezat!',
     locatePrompt: 'Yang mana ya hidung kita? Yuk sentuh hidung!',
     functionPrompt: 'Bagian tubuh mana yang kita gunakan untuk mencium aroma?',
-    xPct: 68,
-    yPct: 22,
+    xPct: 66,
+    yPct: 23,
   },
   mouth: {
     id: 'mouth',
@@ -245,8 +245,8 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     factId: 'Mulut digunakan untuk tersenyum, berbicara, dan makan sehat!',
     locatePrompt: 'Yang mana ya mulut kita? Yuk sentuh mulut!',
     functionPrompt: 'Bagian tubuh mana yang kita gunakan untuk berbicara dan makan?',
-    xPct: 62,
-    yPct: 36,
+    xPct: 61,
+    yPct: 37,
   },
   hands: {
     id: 'hands',
@@ -257,8 +257,8 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     factId: 'Tangan membantu kita memegang benda, menggambar, dan menulis!',
     locatePrompt: 'Yang mana ya tangan kita? Yuk sentuh tangan!',
     functionPrompt: 'Bagian tubuh mana yang kita gunakan untuk memegang dan menulis?',
-    xPct: 22,
-    yPct: 54,
+    xPct: 24,
+    yPct: 65,
   },
   feet: {
     id: 'feet',
@@ -270,7 +270,7 @@ export const BODY_ORGANS_META: Record<BodyOrganId, BodyOrganMeta> = {
     locatePrompt: 'Yang mana ya kaki kita? Yuk sentuh kaki!',
     functionPrompt: 'Bagian tubuh mana yang kita gunakan untuk berjalan dan melompat?',
     xPct: 50,
-    yPct: 87,
+    yPct: 89,
   },
 };
 
