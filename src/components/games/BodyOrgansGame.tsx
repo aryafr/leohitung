@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { BODY_ORGANS_META } from '../../lib/questionGenerator';
@@ -49,6 +49,56 @@ export function OrganIconSvg({
   );
 }
 
+interface ResolvedCallout {
+  organId: BodyOrganId;
+  pinX: number;
+  pinY: number;
+  badgeX: number;
+  badgeY: number;
+  accent: string;
+  nameId: string;
+}
+
+/**
+ * Ensures callout bubbles on the same side never collide vertically
+ * while keeping every pin dot locked to its exact anatomical spot.
+ */
+function resolveCallouts(options: BodyOrganId[]): ResolvedCallout[] {
+  const items: ResolvedCallout[] = options.map((organId) => {
+    const m = BODY_ORGANS_META[organId];
+    return {
+      organId,
+      pinX: m.pinX,
+      pinY: m.pinY,
+      badgeX: m.badgeX,
+      badgeY: m.badgeY,
+      accent: m.accent,
+      nameId: m.nameId,
+    };
+  });
+
+  for (const side of ['left', 'right'] as const) {
+    const group = items
+      .filter((it) => (side === 'left' ? it.badgeX < 50 : it.badgeX >= 50))
+      .sort((a, b) => a.badgeY - b.badgeY);
+
+    const minGap = 25; // % of card height (~72px) -> guaranteed zero bubble overlap
+    for (let i = 1; i < group.length; i++) {
+      if (group[i].badgeY - group[i - 1].badgeY < minGap) {
+        group[i].badgeY = Math.min(86, group[i - 1].badgeY + minGap);
+      }
+    }
+    // Pull upward if last item hit bottom edge
+    for (let i = group.length - 2; i >= 0; i--) {
+      if (group[i + 1].badgeY - group[i].badgeY < minGap) {
+        group[i].badgeY = Math.max(15, group[i + 1].badgeY - minGap);
+      }
+    }
+  }
+
+  return items;
+}
+
 export function BodyOrgansGame({
   question,
   disabled,
@@ -61,6 +111,11 @@ export function BodyOrgansGame({
   useEffect(() => {
     setWrongOrgan(null);
   }, [question]);
+
+  const callouts = useMemo(
+    () => resolveCallouts(question.options),
+    [question.options]
+  );
 
   function pickOrgan(organ: BodyOrganId) {
     if (disabled || solved) return;
@@ -76,9 +131,6 @@ export function BodyOrgansGame({
   }
 
   const targetMeta = BODY_ORGANS_META[question.target];
-  const showInternalXray = question.options.some(
-    (o) => BODY_ORGANS_META[o].category === 'internal'
-  );
 
   return (
     <div className="relative flex flex-1 flex-col justify-between overflow-hidden px-4 pt-1 pb-5">
@@ -86,65 +138,118 @@ export function BodyOrgansGame({
       <div className="pointer-events-none absolute -top-10 -left-10 h-44 w-44 rounded-full bg-white/12" />
       <div className="pointer-events-none absolute right-2 top-20 h-28 w-28 rounded-full bg-white/10" />
 
-      {/* Center Interactive Kid Anatomy Discovery Card */}
+      {/* Center Interactive Kid Anatomy Callout Card (100% Unobstructed Face & Body!) */}
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center py-1">
-        <div className="relative flex h-[288px] w-[264px] items-center justify-center rounded-[32px] border-2 border-white/90 bg-white/95 shadow-[0_16px_38px_-12px_rgba(25,78,168,0.28)]">
-          {/* Illustrated Full-Body Indonesian Kid Anatomy Figure */}
+        <div className="relative flex h-[292px] w-full max-w-[332px] items-center justify-center rounded-[32px] border-2 border-white/90 bg-white/96 shadow-[0_16px_38px_-12px_rgba(25,78,168,0.28)]">
+          {/* Illustrated Full-Body Indonesian Kid Anatomy Figure (clean & centered!) */}
           <img
             src="./assets/organs/body-kid.webp"
             alt="Tubuh anak"
             draggable={false}
             decoding="async"
-            className="pointer-events-none h-[266px] w-auto object-contain select-none"
+            className="pointer-events-none h-[268px] w-auto object-contain select-none"
           />
 
-          {/* Soft translucent chest discovery frame when internal organs are active */}
-          {showInternalXray && (
-            <div className="pointer-events-none absolute top-[43%] left-1/2 h-[82px] w-[72px] -translate-x-1/2 rounded-[22px] border-2 border-dashed border-[#60B4FA]/75 bg-white/55 backdrop-blur-[1px]" />
-          )}
+          {/* Smooth Curved Anatomy Connector Lines (Pin -> Side Organ Bubble) */}
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+          >
+            {callouts.map((c) => {
+              const isSolvedTarget = solved && c.organId === question.target;
+              const isDimmed = solved && c.organId !== question.target;
+              const ctrlX = (c.pinX + c.badgeX) / 2;
+              const d = `M ${c.pinX} ${c.pinY} Q ${ctrlX} ${c.pinY} ${c.badgeX} ${c.badgeY}`;
+              return (
+                <path
+                  key={`line-${c.organId}`}
+                  d={d}
+                  fill="none"
+                  stroke={isSolvedTarget ? '#54C236' : c.accent}
+                  strokeWidth={isSolvedTarget ? '1.3' : '0.85'}
+                  strokeDasharray={isSolvedTarget ? undefined : '2.2 1.8'}
+                  strokeLinecap="round"
+                  opacity={isDimmed ? 0.25 : 0.85}
+                />
+              );
+            })}
+          </svg>
 
-          {/* Interactive Clickable Organ Hotspots positioned accurately on the kid's body */}
-          {question.options.map((organId) => {
-            const meta = BODY_ORGANS_META[organId];
-            const isTarget = organId === question.target;
-            const isSolvedTarget = solved && isTarget;
-
+          {/* Exact Anatomical Pin Dots directly on the Kid's Body */}
+          {callouts.map((c) => {
+            const isSolvedTarget = solved && c.organId === question.target;
+            const isDimmed = solved && c.organId !== question.target;
             return (
               <motion.button
-                key={organId}
+                key={`pin-${c.organId}`}
                 type="button"
                 disabled={disabled}
                 onClick={() => {
                   playPop();
-                  pickOrgan(organId);
+                  pickOrgan(c.organId);
                 }}
                 style={{
-                  left: `${meta.xPct}%`,
-                  top: `${meta.yPct}%`,
-                  borderColor: isSolvedTarget ? '#54C236' : meta.accent,
-                  backgroundColor: isSolvedTarget ? '#ECFDF5' : 'rgba(255,255,255,0.96)',
+                  left: `${c.pinX}%`,
+                  top: `${c.pinY}%`,
+                  backgroundColor: isSolvedTarget ? '#54C236' : c.accent,
+                }}
+                animate={
+                  isSolvedTarget
+                    ? { scale: [1, 1.45, 1] }
+                    : isDimmed
+                      ? { scale: 0.75, opacity: 0.35 }
+                      : { scale: [1, 1.25, 1], opacity: 1 }
+                }
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                aria-label={`Titik ${c.nameId}`}
+                className="absolute z-20 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-white shadow-sm"
+              />
+            );
+          })}
+
+          {/* Spacious Side Callout Organ Bubbles (Zero Face/Body Occlusion!) */}
+          {callouts.map((c) => {
+            const isSolvedTarget = solved && c.organId === question.target;
+            const isDimmed = solved && c.organId !== question.target;
+            return (
+              <motion.button
+                key={`badge-${c.organId}`}
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  playPop();
+                  pickOrgan(c.organId);
+                }}
+                style={{
+                  left: `${c.badgeX}%`,
+                  top: `${c.badgeY}%`,
+                  borderColor: isSolvedTarget ? '#54C236' : c.accent,
+                  backgroundColor: isSolvedTarget ? '#ECFDF5' : '#FFFFFF',
                 }}
                 initial={{ scale: 0, opacity: 0 }}
                 animate={
                   isSolvedTarget
                     ? {
-                        scale: organId === 'heart' ? [1.16, 1.34, 1.16] : [1.16, 1.26, 1.16],
+                        scale: c.organId === 'heart' ? [1.12, 1.28, 1.12] : [1.1, 1.2, 1.1],
                         opacity: 1,
                       }
-                    : wrongOrgan === organId
+                    : wrongOrgan === c.organId
                       ? { x: [-6, 6, -4, 4, 0], scale: 1, opacity: 1 }
-                      : { scale: [1, 1.06, 1], opacity: 1 }
+                      : isDimmed
+                        ? { scale: 0.9, opacity: 0.45 }
+                        : { scale: 1, opacity: 1 }
                 }
                 transition={
                   isSolvedTarget
                     ? { duration: 0.8, repeat: Infinity, ease: 'easeInOut' }
-                    : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+                    : { type: 'spring', stiffness: 300, damping: 20 }
                 }
                 whileTap={{ scale: 0.9 }}
-                aria-label={meta.nameId}
-                className="absolute z-20 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-[2.5px] p-1 shadow-md"
+                aria-label={c.nameId}
+                className="absolute z-20 flex h-13 w-13 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-2xl border-[2.5px] p-1 shadow-md"
               >
-                <OrganIconSvg organ={organId} size={30} />
+                <OrganIconSvg organ={c.organId} size={38} />
               </motion.button>
             );
           })}
@@ -171,7 +276,7 @@ export function BodyOrgansGame({
                 animate={{ opacity: 1 }}
                 className="font-playful rounded-full bg-black/14 px-3.5 py-1 text-[11.5px] font-semibold text-white"
               >
-                Sentuh langsung di tubuh atau pilih kartu di bawah!
+                Ikuti garis penunjuk atau pilih kartu di bawah!
               </motion.span>
             )}
           </AnimatePresence>
